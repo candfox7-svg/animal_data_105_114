@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>歷年全國公立動物收容所統計整合儀表板</title>
+  <meta name="description" content="提供中華民國歷年各縣市公立動物收容所的收容量、領養量、死亡數與人道處理數等數據統計與視覺化分析。">
+  <link rel="stylesheet" href="style.css">
+  <!-- Chart.js for premium charts -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header>
+      <h1>🐕 歷年全國公立動物收容所統計儀表板</h1>
+      <p>輕鬆追蹤與分析 105 年至 114 年各縣市收容所動物領養率、死亡率與人道處理變化</p>
+    </header>
+
+    <!-- Controls Panel -->
+    <section class="controls-grid">
+      <!-- Year Slider Panel -->
+      <div class="glass-panel">
+        <h2 class="control-title">
+          選擇年份 
+          <span id="active-year-badge" class="val">105 年</span>
+        </h2>
+        <div class="slider-container">
+          <div class="slider-wrapper">
+            <input type="range" id="year-slider" min="105" max="114" step="1" value="105">
+            <div class="slider-labels" id="slider-labels">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+          <div class="quick-actions">
+            <button id="play-btn" class="action-btn">▶ 自動播放年份</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- County Grid Panel -->
+      <div class="glass-panel county-selector">
+        <h2 class="control-title">
+          選擇縣市
+          <span id="active-county-badge" class="val">新北市</span>
+        </h2>
+        <div class="county-grid" id="county-grid">
+          <!-- Dynamically populated buttons -->
+        </div>
+        <div class="quick-actions">
+          <button id="select-all-counties-btn" class="action-btn">顯示全國加總/平均</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Metric Cards -->
+    <section class="metrics-grid">
+      <!-- Capacity Card -->
+      <div class="metric-card glass-panel shelter">
+        <div class="metric-header">
+          <span class="metric-title">收容量 (收容隻數)</span>
+          <div class="metric-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+          </div>
+        </div>
+        <div class="metric-body">
+          <div class="metric-value" id="val-shelter">0</div>
+        </div>
+        <div class="metric-footer">
+          <span class="label">該年度縣市收容總量</span>
+        </div>
+      </div>
+
+      <!-- Adopt Card -->
+      <div class="metric-card glass-panel adopt">
+        <div class="metric-header">
+          <span class="metric-title">領養量 (認領養數)</span>
+          <div class="metric-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+          </div>
+        </div>
+        <div class="metric-body">
+          <div class="metric-value" id="val-adopt">0</div>
+        </div>
+        <div class="metric-footer">
+          <span class="rate" id="val-adopt-rate">0%</span>
+          <span class="label">認領養率</span>
+        </div>
+      </div>
+
+      <!-- Death Card -->
+      <div class="metric-card glass-panel death">
+        <div class="metric-header">
+          <span class="metric-title">死亡數 (所內死亡)</span>
+          <div class="metric-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </div>
+        </div>
+        <div class="metric-body">
+          <div class="metric-value" id="val-death">0</div>
+        </div>
+        <div class="metric-footer">
+          <span class="rate" id="val-death-rate">0%</span>
+          <span class="label">所內死亡率</span>
+        </div>
+      </div>
+
+      <!-- Humane Card -->
+      <div class="metric-card glass-panel humane">
+        <div class="metric-header">
+          <span class="metric-title">人道處理數</span>
+          <div class="metric-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="22"></line></svg>
+          </div>
+        </div>
+        <div class="metric-body">
+          <div class="metric-value" id="val-humane">0</div>
+        </div>
+        <div class="metric-footer">
+          <span class="rate" id="val-humane-rate">0%</span>
+          <span class="label">人道處理率</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Visualizations: Chart and County Distribution Bar chart -->
+    <section class="visuals-grid">
+      <!-- Historical Trend line chart -->
+      <div class="glass-panel">
+        <h2 class="control-title">歷年變化趨勢圖</h2>
+        <div class="chart-container">
+          <canvas id="trendChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Selected Year & County Distribution Bars -->
+      <div class="glass-panel distribution-card">
+        <h2 class="control-title">指標分配比例</h2>
+        
+        <!-- Adopted Bar -->
+        <div class="dist-bar-item">
+          <div class="dist-bar-header">
+            <span>認領養比例</span>
+            <span id="bar-val-adopt">0%</span>
+          </div>
+          <div class="dist-bar-bg">
+            <div class="dist-bar-fill" id="bar-fill-adopt" style="background-color: var(--color-adopt); width: 0%;"></div>
+          </div>
+        </div>
+
+        <!-- Death Bar -->
+        <div class="dist-bar-item">
+          <div class="dist-bar-header">
+            <span>所內死亡比例</span>
+            <span id="bar-val-death">0%</span>
+          </div>
+          <div class="dist-bar-bg">
+            <div class="dist-bar-fill" id="bar-fill-death" style="background-color: var(--color-death); width: 0%;"></div>
+          </div>
+        </div>
+
+        <!-- Humane Bar -->
+        <div class="dist-bar-item">
+          <div class="dist-bar-header">
+            <span>人道處理比例</span>
+            <span id="bar-val-humane">0%</span>
+          </div>
+          <div class="dist-bar-bg">
+            <div class="dist-bar-fill" id="bar-fill-humane" style="background-color: var(--color-humane); width: 0%;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Detailed Table Panel -->
+    <section class="glass-panel">
+      <div class="table-header-row">
+        <div class="table-title" id="table-dynamic-title">收容數據明細表</div>
+        <div class="table-actions">
+          <div class="search-wrapper">
+            <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            <input type="text" id="table-search" class="search-input" placeholder="搜尋縣市或年份...">
+          </div>
+        </div>
+      </div>
+      <div class="table-container">
+        <table id="data-table">
+          <thead>
+            <tr>
+              <th data-sort="year">年度</th>
+              <th data-sort="county">縣市別</th>
+              <th data-sort="shelter_count">收容隻數</th>
+              <th data-sort="adopt_count">認領養數</th>
+              <th data-sort="adopt_rate">認領養率</th>
+              <th data-sort="humane_count">人道處理數</th>
+              <th data-sort="humane_rate">人道處理率</th>
+              <th data-sort="death_count">所內死亡數</th>
+              <th data-sort="death_rate">所內死亡率</th>
+            </tr>
+          </thead>
+          <tbody id="table-body">
+            <!-- Dynamically populated -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+      <p>數據來源：中華民國行政院農業部公立動物收容所系統整合資料 (105年 - 114年)</p>
+      <p>© 2026 全國公立動物收容所統計分析儀表板 | Designed for Excellence</p>
+    </footer>
+  </div>
+
+  <!-- Local JS logic files -->
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
